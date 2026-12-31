@@ -1,6 +1,6 @@
 # Evidências em texto — Desafio 1 (Horizonte Tech)
 
-Dados sintéticos. Marcações `[PREENCHER]` indicam evidência que só existe depois de executar o passo na conta AWS.
+Dados sintéticos.  
 
 ---
 
@@ -427,7 +427,7 @@ Justificativa da coluna de partição: o padrão de consulta dominante do assist
 Leitura da medição: a partição `status=revogada` tem 3 dos 46 chunks (cerca de 6,5% das linhas), mas representou cerca de 14% dos bytes varridos. Os tamanhos dos arquivos apoiam a explicação provável, que continua sem verificação direta: os 3 chunks revogados ocupam 2,9 KB, cerca de 29% dos 10,1 KB de arquivos de `chunks`, bem acima dos 6,5% das linhas. Isso é coerente com o custo fixo de cada arquivo Parquet (rodapé com metadados), que pesa mais em um arquivo muito pequeno. A consulta B devolveu 2 linhas a mais que a A (6 contra 4). Como só a POL-004 é revogada, essas 2 linhas são seções dela, o que mostra, além da economia, que o filtro de partição também protege a regra de vigência. Limites, ditos com honestidade: o corpus tem 1 documento revogado em 12, então a diferença absoluta é de menos de 1 KB. O Athena também cobra um mínimo por consulta (10 MB, conforme a página de preços do Athena), então as duas execuções têm o mesmo custo. O que a medição mostra é a proporção, e o ganho cresceria com o volume de documentos revogados e de versões antigas.
 
 ### 2.7 Custo da Parte 2
-Execuções do crawler: 0. Consultas com dados executadas: 5 (C1, C2, C3, A e B), cada uma com cobrança mínima de 10 MB. Estimativa: 50 MB a US$ 5 por TB, cerca de US$ 0,00025. Os comandos de DDL, `SHOW` e `DESCRIBE` não estão contabilizados aqui. O valor definitivo entra na estimativa da Parte 5.
+Execuções do crawler: 0. Consultas com dados executadas: 5 (C1, C2, C3, A e B), cada uma com cobrança mínima de 10 MB. Estimativa: 50 MB a US$$ 5 por TB, cerca de US$ 0,00025. Os comandos de DDL, `SHOW` e `DESCRIBE` não estão contabilizados aqui. O valor definitivo entra na estimativa da Parte 5.
 
 
 ## Parte 3: qualidade e reconciliação
@@ -576,7 +576,7 @@ Modelo: `minimax.minimax-m2.5` (MiniMax M2.5), região `us-east-1`. Confirmado c
 
 Observação sobre o teste: a primeira chamada de `testar`, com limite de 20 tokens de saída, devolveu texto vazio (47 tokens de entrada, 20 de saída, 0,51 s). O M2.5 é um modelo com raciocínio, e os tokens de raciocínio contam no limite de saída, então os 20 tokens foram consumidos antes de qualquer texto aparecer. A mesma pergunta feita ao assistente com limite maior respondeu normalmente. Por isso o limite de saída da geração passou para 1000 tokens, e a tabela comparativa ganhou a coluna "Alerta do modelo" (resposta vazia ou cortada por limite).
 
-Preços do modelo: US$ 0,30 por 1 milhão de tokens de entrada e US$ 1,20 por 1 milhão de tokens de saída, região US East (N. Virginia), conforme a página de preços do Amazon Bedrock, consultada em 28/12/2026.
+Preços do modelo: US$$ 0,30 por 1 milhão de tokens de entrada e US$ 1,20 por 1 milhão de tokens de saída, região US East (N. Virginia), conforme a página de preços do Amazon Bedrock, consultada em 28/12/2026.
 
 Parâmetros da chamada: API Converse, `temperature` 0 e `maxTokens` 1000. O prompt de sistema manda responder somente com o trecho recuperado, sem acrescentar números, prazos ou condições, e dizer a mensagem padrão se o trecho não bastar.
 
@@ -894,7 +894,7 @@ Ferramenta: AWS Pricing Calculator, estimativa criada em 30/12/2026, região US 
 
 Valores menores que um centavo aparecem como 0,00 no calculador.
 
-Amazon Bedrock: a linha do modelo `minimax.minimax-m2.5` foi calculada manualmente, com os preços do modelo e os tokens medidos na Parte 4, porque o modelo não estava disponível no calculador. Confirmado pelo aluno: o MiniMax M2.5 não apareceu entre os modelos listados no calculador. O arquivo exportado da estimativa contém uma linha de Bedrock com outro modelo (DeepSeek) e premissas de teste (1 requisição por minuto, 1 token de entrada e 1 de saída), no valor de US$ 0,10 por mês. Ela não representava este projeto e foi removida da estimativa no calculador em 30/12/2026. O total do calculador, sem essa linha, cobre apenas S3, Lambda, CloudWatch, Athena e Glue, e o Bedrock entra pelo cálculo manual.
+Amazon Bedrock: a linha do modelo `minimax.minimax-m2.5` foi calculada manualmente, com os preços do modelo e os tokens medidos na Parte 4, porque o modelo não estava disponível no calculador. O MiniMax M2.5 não apareceu entre os modelos listados no calculador. 
 
 Total mensal estimado: cerca de US$ 0,20, sendo US$ 0,00 do calculador e US$ 0,20 do Bedrock, calculado à mão.
 
@@ -918,9 +918,9 @@ Cálculo manual. A linha do Bedrock da estimativa vem deste cálculo, e os demai
 | Lambda, S3, CloudWatch Logs e Glue | Volumes mínimos | desprezível, próximo de zero |
 | Total | | cerca de 0,20 |
 
-Leitura: a estimativa é dominada pelo Bedrock, que responde por quase todo o valor. Os demais serviços, nos volumes deste desafio, ficam próximos de zero. O custo é conhecido e fica muito abaixo do limite de US$ 5 por Fellow por mês.
+Leitura: a estimativa é dominada pelo Bedrock, que responde por quase todo o valor. Os demais serviços, nos volumes deste desafio, ficam próximos de zero. O custo é conhecido e fica muito abaixo do limite de US$ 5 por mês.
 
-Gasto real no console: página Bills, consultada em 30/12/2026 às 22:32 (UTC-03:00), período de 1 a 31/12/2026, status da fatura "Pending". O total estimado do mês é US$ 0,42. O maior gasto por serviço é o AWS Config, com US$ 0,42, na região US East (N. Virginia). O total e o gasto do Config coincidem, então os serviços usados neste desafio não aparecem como gasto relevante. Nenhuma Parte do desafio usa o AWS Config, e a cobrança é provavelmente de uma configuração da conta, que não foi alterada. O total está muito abaixo do limite de US$ 5 por Fellow por mês.
+Gasto real no console: página Bills, consultada em 30/12/2026 às 22:32 (UTC-03:00), período de 1 a 31/12/2026, status da fatura "Pending". O total estimado do mês é US$ 0,42. O maior gasto por serviço é o AWS Config, com US$ 0,42, na região US East (N. Virginia). O total e o gasto do Config coincidem, então os serviços usados neste desafio não aparecem como gasto relevante. Nenhuma Parte do desafio usa o AWS Config, e a cobrança é provavelmente de uma configuração da conta, que não foi alterada. O total está muito abaixo do limite de US$ 5 por mês.
 
 ### 5.2 Onde ficam os logs de cada componente
 

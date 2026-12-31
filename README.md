@@ -61,7 +61,6 @@ Observação sobre os dados: em `metadados.csv`, o status do documento revogado 
 | D3.1 | Verificações de qualidade em SQL no Athena, versionadas em `sql/04_qualidade.sql`. | Reaproveita o catálogo da Parte 2, é reproduzível e custa centavos. | Não há alerta automático nem bloqueio da carga. A verificação é executada à mão. |
 | D3.2 | Contagem de seções da origem feita com `grep` sobre cópias dos arquivos de `raw/`, e não com o próprio script de transformação. | A reconciliação compara duas medições independentes. | Passo manual extra no CloudShell, e a regra do `grep` (`## `) precisa ser a mesma do chunking. |
 | D3.3 | Verificações extras de integridade: chunks sem documento e status do chunk diferente do status do documento. | Pegam erros que contagem, nulos e duplicidade não pegam. | Duas consultas a mais. |
-
 | D3.4 | Falha de qualidade demonstrada por um teste induzido, feito em uma CTE no Athena. | Nenhum dado nem arquivo é alterado e não há nada a limpar depois. | Não é uma falha ocorrida de verdade. Demonstra a capacidade de detectar e tratar, e não uma ocorrência. O texto do `saidas.md` o identifica como induzido. |
 
 ### Parte 4
@@ -81,9 +80,9 @@ Decisões da Parte 5: ver a seção Custo estimado.
 
 ## Custo estimado
 
-Cerca de **US$ 0,20 por mês** para 1.000 perguntas ao assistente. Quase todo o valor é do Amazon Bedrock (modelo `minimax.minimax-m2.5`, US$ 0,30 por milhão de tokens de entrada e US$ 1,20 por milhão de tokens de saída, média medida de 195 tokens de entrada e 118 de saída por pergunta). S3, Lambda, CloudWatch, Athena e Glue somam menos de um centavo no AWS Pricing Calculator. As premissas completas e o cálculo estão na seção 5.1 do `saidas.md`.
+Cerca de **0,20 Dólares por mês** para 1.000 perguntas ao assistente. Quase todo o valor é do Amazon Bedrock (modelo `minimax.minimax-m2.5`, 0,30 Dólares por milhão de tokens de entrada e US$ 1,20 por milhão de tokens de saída, média medida de 195 tokens de entrada e 118 de saída por pergunta). S3, Lambda, CloudWatch, Athena e Glue somam menos de um centavo no AWS Pricing Calculator. As premissas completas e o cálculo estão na seção 5.1 do `saidas.md`.
 
-Gasto real no console em 30/12/2026: US$ 0,42 no mês, todo do AWS Config, serviço que o desafio não usa e que parece ser configuração da conta. Os serviços do desafio não aparecem como gasto relevante, e o total está muito abaixo do limite de US$ 5.
+Gasto real no console em 30/12/2026: US$ 0,42 no mês, todo do AWS Config, serviço que o desafio não usa e que parece ser configuração da conta. Os serviços do desafio não aparecem como gasto relevante, e o total está muito abaixo do limite de US$$ 5.
 
 ### Parte 5
 
@@ -95,21 +94,19 @@ Gasto real no console em 30/12/2026: US$ 0,42 no mês, todo do AWS Config, servi
 
 ## Como usei IA
 
-Usei o Claude (chat), ferramenta liberada para a turma, como apoio do começo ao fim do desafio. A IA escreveu os rascunhos de código, SQL e documentos e propôs os planos de cada Parte. Eu executei cada passo na minha conta AWS, decidi o que adotar e validei os resultados contra o enunciado e contra os dados reais. Nenhum resultado foi aceito sem conferência.
+Usei o Claude, como apoio ao desafio. A IA escreveu os rascunhos de código, SQL e propôs o planejamento de construção de cada Parte. Eu executei cada passo na minha conta AWS, decidi o que adotar e validei os resultados contra o enunciado e contra os dados reais. Nenhum resultado foi aceito sem conferência.
 
 | Parte | O que pedi à IA | O que eu fiz e validei |
 |---|---|---|
-| 0 | Plano da Parte 0, rascunho da política IAM mínima e da função de teste de acesso negado. | Criei o bucket, a role e a política inline no console, com os meus nomes (prefixo `desafio-`). Notei que a tela do Lambda não tinha o campo de role descrito no passo a passo e reportei, e a instrução foi corrigida. Executei o teste com a role real e conferi que as três ações proibidas deram `AccessDenied`. Repeti o teste com objeto existente, porque a mensagem do quarto caso citava `s3:ListBucket` e não provava o bloqueio de `s3:GetObject`. Conferi a trust policy, as políticas anexadas e o Block Public Access no console. |
-| 1 | Código da Lambda de ingestão idempotente e o passo a passo do evento do S3. | Criei a função e o trigger, enviei os 13 arquivos e coletei logs, listagem e registros. Medi antes e depois do reenvio e percebi sozinho que o ETag anotado era de outro objeto, corrigindo a medição. Consultei Logs Insights, a aba Monitor e a data de criação do log group, e confirmei que nada foi alterado entre as duas cargas. Registrei a anomalia (14 invocações para 13 logs) sem forçar uma causa. |
+| 0 | Plano da Parte 0, rascunho da política IAM mínima e da função de teste de acesso negado. | Criei o bucket, a role e a política inline no console, com os meus nomes (prefixo `desafio-`). Executei o teste com a role real e conferi que as três ações proibidas deram `AccessDenied`. Repeti o teste com objeto existente, porque a mensagem do quarto caso citava `s3:ListBucket` e não provava o bloqueio de `s3:GetObject`. Conferi a trust policy, as políticas anexadas e o Block Public Access no console. |
+| 1 | Código da Lambda de ingestão idempotente e o evento do S3. | Criei a função e o trigger, enviei os 13 arquivos e coletei logs, listagem e registros. Medi antes e depois do reenvio e percebi sozinho que o ETag anotado era de outro objeto, corrigindo a medição. Consultei Logs Insights, a aba Monitor e a data de criação do log group, e confirmei que nada foi alterado entre as duas cargas. Registrei a anomalia (14 invocações para 13 logs) sem forçar uma causa. |
 | 2 | Script de transformação para Parquet e os DDLs do Athena. | Rodei o script no CloudShell e conferi a contagem por documento (soma 46). Criei banco e tabelas no Athena, conferi partições e esquema no Athena e no Glue, executei as consultas contra o que o `metadados.csv` indicava e medi os dados varridos com e sem filtro. |
 | 3 | Verificações de qualidade em SQL e um teste induzido. | Executei as verificações e contei as seções da origem com `grep`, de forma independente do script. Aprovei o teste induzido como forma de demonstrar detecção e tratamento, já que nenhuma falha real ocorreu, e mantive a identificação como induzido. |
-| 4 | Adaptação do assistente do Bootcamp para o Bedrock. | Localizei o projeto final do Bootcamp (o notebook) e o enviei. Escolhi o modelo entre os liberados na minha conta e confirmei o acesso. Rodei a avaliação duas vezes, na segunda com o script atualizado, para código e evidência coincidirem. Conferi que os scores lidos do S3 batem com os do notebook e li cada resposta gerada contra o trecho da fonte. |
-| 5 | Premissas de custo, cálculo manual e inventário de logs e recursos. | Montei a estimativa no Pricing Calculator e removi a linha de outro modelo que não representava o projeto. Medi a duração da Lambda, confirmei o estado do registro de invocação do Bedrock, localizei um evento `Converse` no CloudTrail e consultei o faturamento, onde identifiquei o gasto do AWS Config, que não é do desafio. |
+| 4 | Adaptação do assistente do Bootcamp para o Bedrock. | Localizei o projeto final do Bootcamp. Escolhi o modelo entre os liberados na minha conta e confirmei o acesso. Rodei a avaliação duas vezes, na segunda com o script atualizado, para código e evidência coincidirem. Conferi que os scores lidos do S3 batem com os do notebook e li cada resposta gerada contra o trecho da fonte. |
+| 5 | Premissas de custo, cálculo manual e inventário de logs e recursos. | Montei a estimativa no Pricing Calculator. Medi a duração da Lambda, confirmei o estado do registro de invocação do Bedrock, localizei um evento `Converse` no CloudTrail e consultei o faturamento, onde identifiquei o gasto do AWS Config, que não é do desafio. |
 | Documentação | Rascunho do README e da reflexão a partir das evidências. | Revisei os textos contra as evidências, respondi às pendências (permissões, calculador, alterações entre cargas) e ajustei o que não correspondia ao que fiz. |
 
-Decisões que foram minhas: a região e os nomes dos recursos, o modelo do Bedrock, a opção de não executar o crawler, a escolha do teste induzido e não inventar uma falha real, a decisão de não alterar permissões ao longo do desafio e a ordem de entrega.
-
-Erro da IA que precisei corrigir: na primeira análise, a IA informou datas erradas (disse que hoje era 16/12 e que restavam 7 dias, quando o prazo original já havia passado). O prazo real, prorrogado até 31/12, foi o que usei.
+Decisões que foram minhas: a região e os nomes dos recursos, o modelo do Bedrock, a opção de não executar o crawler, a escolha do teste induzido e não inventar uma falha real, a decisão de não alterar permissões ao longo do desafio.
 
 ### Sugestões da IA
 
