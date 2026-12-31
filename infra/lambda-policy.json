@@ -1,0 +1,32 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "LerArquivoRecebidoEmRaw",
+            "Effect": "Allow",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::desafio-d1-roberto/raw/*"
+        },
+        {
+            "Sid": "GravarRegistroIdempotente",
+            "Effect": "Allow",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::desafio-d1-roberto/refined/registro_ingestao/*"
+        },
+        {
+            "Sid": "CriarLogGroupDaFuncao",
+            "Effect": "Allow",
+            "Action": "logs:CreateLogGroup",
+            "Resource": "arn:aws:logs:us-east-1:ID-CONTA:log-group:/aws/lambda/desafio-ingestao"
+        },
+        {
+            "Sid": "GravarLogsDaFuncao",
+            "Effect": "Allow",
+            "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+            ],
+            "Resource": "arn:aws:logs:us-east-1:ID-CONTA:log-group:/aws/lambda/desafio-ingestao:*"
+        }
+    ]
+}
