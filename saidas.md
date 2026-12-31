@@ -940,16 +940,16 @@ Nenhum crawler do Glue foi criado.
 
 | Recurso | Serviço | Criado na Parte | Removido em |
 |---|---|---|---|
-| Função `desafio-teste-negado` | Lambda | 0 | `[PREENCHER]` |
-| Objeto `refined/registro_ingestao/_teste_controle.txt` | S3 | 0 | `[PREENCHER]` |
-| Objeto `trusted/_teste_negado.txt` | S3 | 0 | `[PREENCHER]` |
-| Notificação de evento do S3 (prefixo `raw/`) | S3 | 1 | `[PREENCHER]` |
-| Função `desafio-ingestao` | Lambda | 1 | `[PREENCHER]` |
-| Grupo de logs `/aws/lambda/desafio-ingestao` | CloudWatch Logs | 1 | `[PREENCHER]` |
-| Role `desafio-d1-ingestao-role` e política inline `desafio-ingestao-minima` | IAM | 0 | `[PREENCHER]` |
-| Tabelas `documentos` e `chunks` e banco `horizonte_d1` | Glue Data Catalog | 2 | `[PREENCHER]` |
-| Resultados em `refined/athena-resultados/` | S3 | 2 | `[PREENCHER]` |
-| Objetos de `raw/`, `trusted/` e `refined/` e o bucket `desafio-d1-roberto` | S3 | 0 a 2 | `[PREENCHER]` |
-| Arquivos no CloudShell (`assistente.py`, `transformar_trusted.py`, `raw_copia/`, `build/`, `resultados_parte4.md`) | CloudShell | 2 a 4 | `[PREENCHER]` |
+| Função `desafio-teste-negado` | Lambda | 0 | 26/12/2026, 13:25:46 (UTC-03:00) |
+| Objeto `refined/registro_ingestao/_teste_controle.txt` | S3 | 0 | Não anotado |
+| Objeto `trusted/_teste_negado.txt` | S3 | 0 | Não anotado |
+| Notificação de evento do S3 (prefixo `raw/`) | S3 | 1 |  31/12/2026, 14:41 (UTC-03:00)  |
+| Função `desafio-ingestao` | Lambda | 1 | 31/12/2026, 14:44 (UTC-03:00) |
+| Grupo de logs `/aws/lambda/desafio-ingestao` | CloudWatch Logs | 1 | 31/12/2026, 14:46 (UTC-03:00) |
+| Role `desafio-d1-ingestao-role` e política inline `desafio-ingestao-minima` | IAM | 0 | 31/12/2026, 14:47 (UTC-03:00), removidas juntas |
+| Tabelas `documentos` e `chunks` e banco `horizonte_d1` | Glue Data Catalog | 2 | 31/12/2026, 14:50 (UTC-03:00) |
+| Resultados em `refined/athena-resultados/` | S3 | 2 | 31/12/2026, 14:51 (UTC-03:00), ao esvaziar o bucket |
+| Objetos de `raw/`, `trusted/` e `refined/` e o bucket `desafio-d1-roberto` | S3 | 0 a 2 | 31/12/2026, 14:51 (UTC-03:00), ao esvaziar o bucket |
+| Arquivos no CloudShell (`assistente.py`, `transformar_trusted.py`, `raw_copia/`, `build/`, `resultados_parte4.md`) | CloudShell | 2 a 4 | Não anotado |
 
 Ordem de remoção prevista: primeiro a notificação do S3, depois a função, o grupo de logs, a role, as tabelas e o banco do Glue, os resultados do Athena, os objetos e, por último, o bucket.
