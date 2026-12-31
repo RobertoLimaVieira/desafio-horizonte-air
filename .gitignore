@@ -1,0 +1,13 @@
+# Nunca versionar credenciais
+.env
+*.pem
+*.key
+.aws/
+credentials
+
+# Artefatos locais
+raw_copia/
+build/
+resultados_parte4*.md
+__pycache__/
+*.zip
